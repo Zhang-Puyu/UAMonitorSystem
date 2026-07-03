@@ -32,16 +32,16 @@ namespace UAMon.Application.ViewModels.ControlsViewModels
             }
         }
 
-        private string _value = string.Empty;
-        public string Value
+        private string _nodeValue = string.Empty;
+        public string NodeValue
         {
-            get { return _value; }
+            get { return _nodeValue; }
             set
             {
-                if (_value != value)
+                if (_nodeValue != value)
                 {
-                    _value = value;
-                    OnPropertyChanged(nameof(Value));
+                    _nodeValue = value;
+                    OnPropertyChanged(nameof(NodeValue));
                 }
             }
         }

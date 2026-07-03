@@ -13,8 +13,8 @@ using Opc.Ua.Client;
 using Siemens.UAClientHelper;
 using UAMon.Application.Models;
 using UAMon.Application.ViewModels.ControlsViewModels;
-using MessageBox = System.Windows.MessageBox;
 
+using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
 using TreeView = System.Windows.Controls.TreeView;
 
@@ -351,7 +351,7 @@ namespace UAMon.Application.ViewModels
                     List<string> arrayDimension = new List<string>();
 
                     NodeInfoCollection.Add(new NodeInfoStruct("Data Type", displayNames[0])); // 数据类型
-                    NodeInfoCollection.Add(new NodeInfoStruct("Value Rank", valueRank.ToString())); // 值的维度
+                    NodeInfoCollection.Add(new NodeInfoStruct("NodeValue Rank", valueRank.ToString())); // 值的维度
 
                     // 判断数组维度
                     if (valueRank > 0)
@@ -468,13 +468,11 @@ namespace UAMon.Application.ViewModels
                 ExportProgressMaximum = childRefDescCollection.Count;
                 ExportProgressValue = 0;
                 ContinueExport = true;
-                
+
                 Task.Run(() =>
                 {
-                    Parallel.ForEach(childRefDescCollection, (childRefDesc) =>
+                    foreach (var childRefDesc in childRefDescCollection)
                     {
-                        //Interlocked.Increment(ref ExportProgressValue);
-
                         if (childRefDesc.ReferenceTypeId != ReferenceTypeIds.HasNotifier)
                         {
                             Node childNode = UAClientHelperAPI.ReadNode(childRefDesc.NodeId.ToString());
@@ -489,19 +487,19 @@ namespace UAMon.Application.ViewModels
 
                             xmlEle.AppendChild(childXmlEle);
 
-                            Parallel.ForEach(UAClientHelperAPI.BrowseNode(SelectedNodeRefDesc),
-                                    (grandchildNoderefDes) => ExpendNode(grandchildNoderefDes, ref childXmlEle));
-                        }
-                    });
-                    ContinueExport = false;
+                            foreach (var grandchildNodeRefDes in childRefDescCollection)
+                                ExpendNode(grandchildNodeRefDes, ref childXmlEle);
 
+                            ExportProgressValue++;
+                        }
+                    }
+                    ContinueExport = false;
                     xmlDoc.Save(dialog.FileName);
                 }).ContinueWith(t => ShowInfoMessage?.Invoke("导出节点信息结束"));
 
                 var result = MessageBox.Show("正在导出节点 " + SelectedNodeRefDesc.ToString(), "导出节点信息", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation);
                 ContinueExport = result != MessageBoxResult.Cancel;
             }
-
         }
 
         private void ExpendNode(in ReferenceDescription parentRefDesc, ref XmlElement parentXmlEle)
@@ -583,7 +581,7 @@ namespace UAMon.Application.ViewModels
                     values = UAClientHelperAPI.ReadValues(nodeIdStrings);
                     if (valueRank == ValueRanks.Scalar)
                     {
-                        nodeValueStruct.Value = values.ElementAt<string>(0);// LINQ方法访问首位元素
+                        nodeValueStruct.NodeValue = values.ElementAt<string>(0);// LINQ方法访问首位元素
                     }
                     else // 矩阵类型
                     {
@@ -601,11 +599,11 @@ namespace UAMon.Application.ViewModels
                         }
                         if (valueRank == ValueRanks.OneDimension)
                         {
-                            nodeValueStruct.Value = values.ElementAt<string>(0).Replace("\0", ";");
+                            nodeValueStruct.NodeValue = values.ElementAt<string>(0).Replace("\0", ";");
                         }
                         else
                         {
-                            nodeValueStruct.Value = "矩阵数据类型, 点击查看";
+                            nodeValueStruct.NodeValue = "矩阵数据类型, 点击查看";
                             nodeValueStruct.Tag = matrixArray;
                         }
                     }
@@ -1048,6 +1046,7 @@ namespace UAMon.Application.ViewModels
         #endregion
 
         #region 常用节点
+
         [ObservableProperty]
         private ObservableCollection<NodeViewModel> commonNodeCollection = new();
 
@@ -1066,11 +1065,11 @@ namespace UAMon.Application.ViewModels
                 string line;
                 while ((line = reader.ReadLine()) != null)
                 {
-                    string[] parts = line.Split(' ');
-                    if (parts.Length >= 2)
+                    string[] cells = line.Split(' ');
+                    if (cells.Length >= 2)
                     {
-                        string nodeName = parts[0].Trim();
-                        string nodeIdString = parts[1].Trim();
+                        string nodeName = cells[0].Trim();
+                        string nodeIdString = cells[1].Trim();
                         CommonNodeCollection.Add(new NodeViewModel() { NodeName = nodeName, NodeIdString = nodeIdString });
                     }
                 }
@@ -1089,11 +1088,10 @@ namespace UAMon.Application.ViewModels
             {
                 foreach (var node in CommonNodeCollection)
                 {
-                    writer.WriteLine($"{node.NodeName}, {node.NodeIdString}");
+                    writer.WriteLine($"{node.NodeName},{node.NodeIdString}");
                 }
                 writer.Close();
             }
-
         }
 
         #endregion

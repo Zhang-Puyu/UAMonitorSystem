@@ -195,10 +195,10 @@
                                   IsChecked="{Binding WithDewesoft, Mode=TwoWay}" Margin="5,0,5,5"/>
                             </StackPanel>
                         </GroupBox>
-                        <Expander Header="注意事项" FontSize="18" Margin="5">
+                        <Expander Header="注意事项" FontSize="15" Margin="5" Opacity="0.6">
                             <StackPanel>
                                 <TextBlock FontSize="12" Text="1、节点采集数量最好一次不要超过10个，否则可能会因为服务器响应速度不够而崩溃。" TextWrapping="Wrap" Margin="5,5"/>
-                                <TextBlock FontSize="12" Text="2、采集间隔不影响Dewesoft的采集频率，受服务响应速度的限制不能过短，推荐从1000ms开始尝试逐渐缩短。" TextWrapping="Wrap" Margin="5,0"/>
+                                <TextBlock FontSize="12" Text="2、采集间隔不影响Dewesoft的采集频率，受服务响应速度的限制不能过短，建议不小于100ms。" TextWrapping="Wrap" Margin="5,0"/>
                                 <TextBlock FontSize="12" Text="3、只有当监测对象发生变化时才会记录值，如果采集到的数据只有一行则说明采集过程中监测对象没有变化。" TextWrapping="Wrap" Margin="5,5"/>
                                 <TextBlock FontSize="12" Text="4、为防止硬盘读写速度不够，数据全部缓存在内存中，当停止采集时一次性写入硬盘，长时间采集时请关注内存用量，及时停止采集" TextWrapping="Wrap" Margin="5,0"/>
                             </StackPanel>
@@ -209,7 +209,7 @@
                 </Grid>
             </TabItem>
             <TabItem Header="常用节点">
-                <DataGrid  Margin="20,10"
+                <DataGrid  Margin="5"
                            ItemsSource="{Binding CommonNodeCollection}"
                            AutoGenerateColumns="False" HeadersVisibility="Column"
                            CanUserAddRows="True" CanUserDeleteRows="True" IsReadOnly="False">

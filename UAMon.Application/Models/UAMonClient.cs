@@ -172,7 +172,7 @@ namespace UAMon.Application.Models
             using (StreamWriter writer = new StreamWriter(Path.Combine(Workpath, $"{fileName}.csv")))
             {
                 // 写入CSV文件头
-                writer.WriteLine("SourceTimestamp,ServerTimestamp,ClientTimestamp,Value");
+                writer.WriteLine("SourceTimestamp,ServerTimestamp,ClientTimestamp,NodeValue");
                 // 写入每个监视项的值和时间戳
                 for (int i = 0; i < DataList.Count; i++)
                     writer.WriteLine($" {DataList[i].SourceTimestamp:HH:mm:ss.fff},{DataList[i].SeverTimestamp:HH:mm:ss.fff},{DataList[i].ClientTimestamp},{DataList[i].Value}");
